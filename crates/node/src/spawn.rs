@@ -1659,6 +1659,10 @@ async fn spawn_on_pipes(
         // Register before the URL is known: the hub should see the agent as up
         // even if the server is slow to announce itself.
         let io = crate::ctx::AgentIo::new_push(inject_tx);
+        // "Compact now" arrives as a control request, and opencode's own
+        // compaction route is the protocol for it, not a typed `/compact`.
+        let (ctl_tx, ctl_rx) = tokio::sync::mpsc::channel::<crate::ctx::DriverControl>(4);
+        io.set_control(ctl_tx);
         register_started(&ctx, &spec, pid, io.clone(), driver.clone(), started_on.clone(),
                          false)
             .await?;
@@ -1736,6 +1740,7 @@ async fn spawn_on_pipes(
                     spec2.slot_id.clone(),
                     server,
                     inject_rx,
+                    ctl_rx,
                     spec2.prompt.clone(),
                     spec2.cwd.clone(),
                     spec2.resume_handle.clone(),

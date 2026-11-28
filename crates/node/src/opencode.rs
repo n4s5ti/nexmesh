@@ -104,6 +104,7 @@ pub async fn run(
     slot_id: String,
     server: Server,
     mut inject_rx: mpsc::Receiver<InjectRequest>,
+    mut ctl_rx: mpsc::Receiver<crate::ctx::DriverControl>,
     first_prompt: String,
     cwd: String,
     resume: Option<String>,
@@ -196,7 +197,30 @@ pub async fn run(
         tracing::warn!(%agent_id, error = %e, "the first opencode prompt failed");
     }
 
-    while let Some(messages) = inject_rx.recv().await {
+    let mut ctl_open = true;
+    loop {
+        let messages = tokio::select! {
+            m = inject_rx.recv() => match m { Some(m) => m, None => break },
+            c = ctl_rx.recv(), if ctl_open => {
+                match c {
+                    Some(crate::ctx::DriverControl::Compact) => {
+                        // The server's own compaction route, the same thing the
+                        // TUI's /compact does. It is queued by default, so it runs
+                        // at the next step boundary rather than behind a prompt.
+                        match server
+                            .post(&format!("/api/session/{session}/compact"), json!({}))
+                            .await
+                        {
+                            Ok(_) => tracing::info!(%agent_id, "asked opencode to compact its session"),
+                            Err(e) => tracing::warn!(%agent_id, error = %e,
+                                "opencode refused to compact its session"),
+                        }
+                    }
+                    None => ctl_open = false,
+                }
+                continue;
+            }
+        };
         let ids: Vec<i64> = messages.iter().map(|m| m.id).collect();
         let text = crate::driver::render_injection(&messages);
         // "steer" is opencode's own word for landing a message in the turn

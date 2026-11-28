@@ -56,11 +56,12 @@ resume_args = ["--session", "{resume}"]
 # `--continue` is opencode's own "continue the last session". Safe only
 # because this seat has a store of its own; see the session_store section.
 resume_latest_args = ["--continue"]
-# No compact_command: this CLI's compaction command was not verified here --
-# neither its --help nor its package names one, and the commands next to it
-# (/clear, /new) are destructive, so guessing in that neighbourhood is not
-# worth it. `/compact <agent>` reports that rather than typing a guess. Add
-# the real command here and it works immediately.
+# Compaction is NOT a typed command here. This seat is driven over opencode's
+# HTTP server (`opencode serve`), so a typed `/compact` would reach nothing;
+# the node calls the server's own route, POST /api/session/{id}/compact,
+# instead (see crates/node/src/opencode.rs). That route is in the v2.3.0
+# binary's API description ("Compact session"); its body was not exercised
+# against a live seat here, so the first compaction is the real check.
 attachable = true
 # Typing a line at this prompt is a message to the agent, not a command
 # to a shell -- so a seat the fleet put in a terminal can be reached by
@@ -121,3 +122,9 @@ share = ["auth.json"]
 # declared: per model where known, else this.
 source = "opencode_db"
 limit_tokens = 128000
+# Per model. qwen-3.8-flash-next is declared 524288 in the operator's opencode
+# config, so 128000 was wrong for it: a seat at 199k was read as over the
+# limit and asked to compact. Keyed by the modelID opencode records. Other
+# models still fall back to limit_tokens, so add a line when one is used.
+[context.models]
+"qwen-3.8-flash-next" = 524288
