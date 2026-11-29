@@ -2118,7 +2118,7 @@ fn fold_context(ctx: &Ctx, args: &Value) -> Result<String> {
         // Said plainly, because an agent folding small stretches is spending
         // context rather than saving it, and nothing else would tell it.
         said.push_str(&format!(
-            "Note that this fold costs about {} tokens to carry and put away about {}:              folding a stretch this small gains nothing. Fold at the end of a piece of              work, not after every step. ",
+            "Note that this fold costs about {} tokens to carry and put away about {}: folding a stretch this small gains nothing. Fold at the end of a piece of work, not after every step. ",
             f.tokens_after, f.tokens_before
         ));
     }

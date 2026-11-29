@@ -146,17 +146,17 @@ pub fn team_tools() -> Vec<ToolDef> {
                                  'cheap', 'vision', 'ocr'")
             }), &[]),
         tool("send_message",
-            "Send a message to a teammate by name or role. Delivered wherever they run.              To ANSWER something you were sent, use `reply` instead: it goes to whoever              sent it, including the operator, without you having to work out who that was.",
+            "Send a message to a teammate by name or role. Delivered wherever they run. To ANSWER something you were sent, use `reply` instead: it goes to whoever sent it, including the operator, without you having to work out who that was.",
             json!({ "to": s("Teammate name or role"), "text": s("Message body") }),
             &["to", "text"]),
         tool("reply",
-            "Answer one message, by its number. It goes back to whoever sent it: a              teammate, the operator (as a line in the chat they are reading, which your              teammates are NOT sent), or -- for something forwarded to you from the              operator channel -- the seat that raised it, in its own session. This is the              tool for answering; `broadcast` is not.",
+            "Answer one message, by its number. It goes back to whoever sent it: a teammate, the operator (as a line in the chat they are reading, which your teammates are NOT sent), or -- for something forwarded to you from the operator channel -- the seat that raised it, in its own session. This is the tool for answering; `broadcast` is not.",
             json!({ "to": json!({ "type": "integer",
-                                  "description": "The message's number, as check_messages                                                   and the pending-message block show it" }),
+                                  "description": "The message's number, as check_messages and the pending-message block show it" }),
                     "text": s("Your answer") }),
             &["to", "text"]),
         tool("broadcast",
-            "Send a message to EVERY teammate at once. For something the whole team needs:              a decision, a change they must all know about. Answering one person with this              is how six agents come to read a note meant for one -- use `reply` for that.",
+            "Send a message to EVERY teammate at once. For something the whole team needs: a decision, a change they must all know about. Answering one person with this is how six agents come to read a note meant for one -- use `reply` for that.",
             json!({ "text": s("Message body") }), &["text"]),
         tool("check_messages",
             "What is waiting on you. Reading does NOT clear it: a message stays here until \
@@ -311,11 +311,11 @@ pub fn team_tools() -> Vec<ToolDef> {
         // what the work established is written down once, kept out of
         // context, and read back only where a question needs it.
         tool("fold_context",
-            "Fold a stretch of your own context into something that outlives it. Write what              that stretch ESTABLISHED, and hand over the raw material as `detail` -- nexmesh              keeps the detail out of your context and gives it back, in full, whenever you or              a teammate asks. Do this BEFORE you are compacted: a compaction summarises your              summary, and the fourth generation of that remembers the shape of the work and              none of its facts.              
+            "Fold a stretch of your own context into something that outlives it. Write what that stretch ESTABLISHED, and hand over the raw material as `detail` -- nexmesh keeps the detail out of your context and gives it back, in full, whenever you or a teammate asks. Do this BEFORE you are compacted: a compaction summarises your summary, and the fourth generation of that remembers the shape of the work and none of its facts.
 
-When to fold, and what to keep: fold a stretch when, and only when, the step              you are on no longer needs it. KEEP, verbatim, in the summary: paths with their              line numbers, signatures and the lines that carry the logic, exact error text,              decisions together with the reason they were taken, exact values and names, and              how the goal has changed. DROP: the output of a command once you have taken the              result out of it, a file you read twice, the route you took to a conclusion, and              a dead end -- but keep what the dead end taught.              
+When to fold, and what to keep: fold a stretch when, and only when, the step you are on no longer needs it. KEEP, verbatim, in the summary: paths with their line numbers, signatures and the lines that carry the logic, exact error text, decisions together with the reason they were taken, exact values and names, and how the goal has changed. DROP: the output of a command once you have taken the result out of it, a file you read twice, the route you took to a conclusion, and a dead end -- but keep what the dead end taught.
 
-Folds fold into folds: pass `covers` with the ids of earlier folds to replace              them with one summary above them. They stay underneath it, in full.",
+Folds fold into folds: pass `covers` with the ids of earlier folds to replace them with one summary above them. They stay underneath it, in full.",
             json!({
                 "topic": s("One line saying what this stretch of work was"),
                 "summary": s("What it established -- the part you will carry from now on"),
@@ -324,17 +324,17 @@ Folds fold into folds: pass `covers` with the ids of earlier folds to replace   
                     "description": "Fold ids this one replaces, to build a tier above them" }),
                 "scope": json!({ "type": "string",
                     "enum": ["agent", "group", "session", "global"],
-                    "description": "Who may see it. Defaults to 'agent' -- your own working                                     context. Use 'session' for what the team should know." }),
+                    "description": "Who may see it. Defaults to 'agent' -- your own working context. Use 'session' for what the team should know." }),
                 "group": s("Group name, when scope is 'group'"),
                 "tokens_before": json!({ "type": "integer",
-                    "description": "The real token count of what you folded, if you know                                     it. Otherwise it is estimated from the detail, which                                     only affects the arithmetic you are shown." })
+                    "description": "The real token count of what you folded, if you know it. Otherwise it is estimated from the detail, which only affects the arithmetic you are shown." })
             }), &["topic", "summary"]),
         tool("unfold_context",
-            "Read back what a fold put away: the detail, verbatim, exactly as it was handed              over. Call this the moment you need an exact value again rather than working              from the summary -- that is what folding is for, and re-deriving what you              already know is the cost it exists to avoid. A fold that covers other folds              answers with those, so a question walks down the tree only as far as it has to.",
+            "Read back what a fold put away: the detail, verbatim, exactly as it was handed over. Call this the moment you need an exact value again rather than working from the summary -- that is what folding is for, and re-deriving what you already know is the cost it exists to avoid. A fold that covers other folds answers with those, so a question walks down the tree only as far as it has to.",
             json!({ "id": s("The fold id, as context_map or search_context gave it") }),
             &["id"]),
         tool("search_context",
-            "Find a fold by words, in its topic, its summary OR the detail it put away. This              is how something you are no longer carrying is found again -- search first,              unfold second, and only then go and read the files.",
+            "Find a fold by words, in its topic, its summary OR the detail it put away. This is how something you are no longer carrying is found again -- search first, unfold second, and only then go and read the files.",
             json!({
                 "search": s("Words to look for"),
                 "scope": json!({ "type": "string",
@@ -343,7 +343,7 @@ Folds fold into folds: pass `covers` with the ids of earlier folds to replace   
                 "limit": json!({ "type": "integer", "description": "Most folds to return" })
             }), &["search"]),
         tool("context_map",
-            "How full your context is, what you have folded so far, and what is worth folding              next. Read it when you are told you are filling up, and whenever you are picking              up work you do not remember starting.",
+            "How full your context is, what you have folded so far, and what is worth folding next. Read it when you are told you are filling up, and whenever you are picking up work you do not remember starting.",
             json!({}), &[]),
         tool("memory_history",
             "What a key used to say, and who changed it. Two teammates writing one key is \
@@ -550,7 +550,7 @@ pub fn observer_tools() -> Vec<ToolDef> {
     let mut v: Vec<ToolDef> =
         team_tools().into_iter().filter(|t| allowed.contains(&t.name.as_str())).collect();
     v.push(tool("ask_progress",
-        "Ask one teammate how it is getting on. This is the ONLY thing an observer can          put in front of a teammate, and it carries no words of yours: the question is          fixed, so that watching a team cannot turn into steering it.\n\n         Ask for `progress` (what state the work is in), `tests` (the result of the last          build or test run) or `eta` (when they expect to be done). Once per thing per          seat: a seat answering an observer is a seat not doing its work.",
+        "Ask one teammate how it is getting on. This is the ONLY thing an observer can put in front of a teammate, and it carries no words of yours: the question is fixed, so that watching a team cannot turn into steering it.\n\n Ask for `progress` (what state the work is in), `tests` (the result of the last build or test run) or `eta` (when they expect to be done). Once per thing per seat: a seat answering an observer is a seat not doing its work.",
         json!({ "agent": s("The teammate's name, role or seat id"),
                 "want": s("'progress', 'tests' or 'eta'") }),
         &["agent"]));

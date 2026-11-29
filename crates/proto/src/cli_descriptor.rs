@@ -933,6 +933,22 @@ mod shipped_descriptors {
     use super::*;
 
     #[test]
+    fn codex_approves_the_nexmesh_tools_it_is_given() {
+        // Codex with approval "never" refuses any MCP tool call that needs an
+        // approval: every nexmesh tool failed on the seats until this was set.
+        let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../clis/codex.toml")).unwrap();
+        let d = CliDescriptor::parse(&text).unwrap();
+        let entry = match &d.mcp {
+            McpRegistration::TomlFile { entry, .. } => entry.clone(),
+            other => panic!("codex registers MCP in its config file, got {other:?}"),
+        };
+        assert_eq!(
+            entry.get("default_tools_approval_mode").and_then(|v| v.as_str()),
+            Some("approve"),
+        );
+    }
+
+    #[test]
     fn every_shipped_descriptor_parses() {
         let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../clis");
         let mut seen = 0;

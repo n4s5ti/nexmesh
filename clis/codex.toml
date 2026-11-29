@@ -15,7 +15,12 @@ style = "toml_file"
 path = "~/.codex/config.toml"
 key = "mcp_servers.nexmesh"
 env_key = "env"
-entry = { command = "{mcpd}", args = [] }
+# Codex asks before any MCP tool call that lacks a read-only annotation, and
+# the interactive seat runs with approval "never", so every nexmesh tool call
+# failed: "MCP tool call requires approval, but approval policy is never"
+# (seen on team-coder1-era seats, 25 and 28 Nov). The nexmesh server is the
+# operator's own, so its tools are approved by default.
+entry = { command = "{mcpd}", args = [], default_tools_approval_mode = "approve" }
 
 [modes.headless]
 # The prompt is NOT passed here or on stdin: it becomes the first
@@ -42,7 +47,7 @@ attachable = false
 # starts its threads -- `approvalPolicy: "never"` -- with the sandbox left
 # on, which is codex's own documented unattended mode: failures go back to
 # the model instead of to a human who is not there.
-args = ["--ask-for-approval", "never", "--sandbox", "workspace-write"]
+args = ["--ask-for-approval", "never", "--sandbox", "workspace-write", "-c", "sandbox_workspace_write.network_access=true"]
 # The seat's system prompt and the team's standing habits, ADDED as codex's
 # `developer_instructions` -- a developer message beside codex's own
 # instructions, not in place of them. `-c` is a global flag (its value parsed
@@ -87,7 +92,7 @@ style = "toml_file"
 path = "~/.codex/config.toml"
 key = "mcp_servers.{name}"
 env_key = "env"
-entry = { command = "{command}", args = [] }
+entry = { command = "{command}", args = [], default_tools_approval_mode = "approve" }
 
 # No [skill] section: this CLI has no skills directory to write one into. It
 # gets the same ground rules through the MCP `instructions` field, which the
